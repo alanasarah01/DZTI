@@ -214,11 +214,13 @@ const DEMO_DADOS = null;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const estado = { aluno: {}, textos: {}, conteudo: [], imagens: {}, ativo: false, status: 'Rascunho', edicao: false, senha: '', sujo: false };
-const CAMPOS = ['headline', 'sobre_en', 'sobre_pt', 'featured_en', 'featured_pt', 'experiencia_en', 'experiencia_pt', 'educacao_en', 'educacao_pt', 'recomendacoes_en', 'recomendacoes_pt'];
+const CAMPOS = ['headline', 'sobre_en', 'sobre_pt', 'topskills', 'skills', 'featured_en', 'featured_pt', 'experiencia_en', 'experiencia_pt', 'educacao_en', 'educacao_pt', 'recomendacoes_en', 'recomendacoes_pt'];
 /* rótulos das caixas de texto do aluno, por seção (coluna "Campos do aluno" da aba Conteúdo) */
 const SEU = {
   headline: ['Sua headline (copie e cole)', [['headline', 'Headline · English', 220]]],
   sobre: ['Seu "Sobre" (copie cada versão no idioma certo)'],
+  topskills: ['Suas top skills (adicione na seção Sobre)', [['topskills', 'Top skills · English']]],
+  skills: ['Suas skills relevantes (adicione uma a uma na seção Competências)', [['skills', 'Skills · English']]],
   featured: ['Seus destaques (estrutura recomendada)'],
   experiencia: ['Suas experiências (copie cada versão no idioma certo)'],
   educacao: ['Sua educação e certificações (copie cada versão no idioma certo)'],
