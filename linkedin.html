@@ -97,6 +97,11 @@ figure img{display:block;max-width:100%;height:auto;border:1.5px solid var(--pre
 figure.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .passos-img{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
 .passos-img figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.certs{list-style:none;counter-reset:c;margin:0;padding:0;display:grid;gap:10px}
+.certs li{counter-increment:c;position:relative;background:var(--branco,#fffdf8);border:1.5px solid var(--preto,#1a1a1a);padding:14px 16px 14px 56px}
+.certs li::before{content:counter(c,decimal-leading-zero);position:absolute;left:16px;top:14px;font-family:var(--f-mono);font-size:13px;color:var(--rosa,#bb2649);font-weight:700}
+.certs b{display:block;font-size:16px}
+.certs span{display:block;margin-top:4px;color:var(--suave);font-size:14.5px;line-height:1.5}
 .passos-img.uma{grid-template-columns:1fr}
 .passos-img.uma figure{max-width:100%}
 .sec .dica p,.sec .alerta p{margin:0}
@@ -214,7 +219,7 @@ const DEMO_DADOS = null;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const estado = { aluno: {}, textos: {}, conteudo: [], imagens: {}, ativo: false, status: 'Rascunho', edicao: false, senha: '', sujo: false };
-const CAMPOS = ['headline', 'sobre_en', 'sobre_pt', 'topskills', 'skills', 'featured_en', 'featured_pt', 'experiencia_en', 'experiencia_pt', 'educacao_en', 'educacao_pt', 'recomendacoes_en', 'recomendacoes_pt'];
+const CAMPOS = ['headline', 'sobre_en', 'sobre_pt', 'topskills', 'skills', 'featured_en', 'featured_pt', 'experiencia_en', 'experiencia_pt', 'educacao_en', 'educacao_pt', 'certificacoes', 'recomendacoes_en', 'recomendacoes_pt'];
 /* rótulos das caixas de texto do aluno, por seção (coluna "Campos do aluno" da aba Conteúdo) */
 const SEU = {
   headline: ['Sua headline (copie e cole)', [['headline', 'Headline · English', 220]]],
@@ -224,6 +229,7 @@ const SEU = {
   featured: ['Seus destaques (estrutura recomendada)'],
   experiencia: ['Suas experiências (copie cada versão no idioma certo)'],
   educacao: ['Sua educação e certificações (copie cada versão no idioma certo)'],
+  certificacoes: ['Suas certificações sugeridas, em ordem', [['certificacoes', 'Certificações sugeridas · uma por linha: Nome | por que tirar']]],
   recomendacoes: ['Suas mensagens para pedir recomendação'],
 };
 const enPt = (b) => [[b + '_en', '🇺🇸 English (perfil principal)'], [b + '_pt', '🇧🇷 Português (versão complementar)']];
@@ -243,8 +249,15 @@ function caixa(campo, rotulo, limite, modelo) {
     + '<div class="copia-corpo' + (v.trim() ? '' : ' modelo') + '">' + esc(texto) + '</div>'
     + (limite && v.trim() ? '<div class="contador' + (v.length > limite ? ' passou' : '') + '">' + v.length + ' de ' + limite + ' caracteres</div>' : '') + '</div>';
 }
+/* certificações sugeridas: lista para o aluno ler (não é texto para copiar) */
+function listaCertificacoes() {
+  const itens = String(estado.textos.certificacoes || '').split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+  return '<ol class="certs">' + itens.map((l) => { const i = l.indexOf('|'); const nome = i >= 0 ? l.slice(0, i).trim() : l; const pq = i >= 0 ? l.slice(i + 1).trim() : '';
+    return '<li><b>' + inline(nome) + '</b>' + (pq ? '<span>' + inline(pq) + '</span>' : '') + '</li>'; }).join('') + '</ol>';
+}
 function seuTexto(base) {
   const def = SEU[base]; if (!def) return '';
+  if (base === 'certificacoes' && !estado.edicao) return '<div class="seu-texto"><p class="rot">' + def[0] + '</p>' + listaCertificacoes() + '</div>';
   const caixas = def[1] || enPt(base);
   let corpo = caixas.map(([c, r, lim]) => caixa(c, r, lim)).join('');
   if (!estado.edicao && !corpo) {
@@ -313,7 +326,7 @@ function atualizarProgresso() {
 /* ---------- página ---------- */
 function guia() {
   const nome = String(estado.aluno.nome || '').trim();
-  const secoes = (estado.conteudo || []).filter((x) => x.tipo !== 'modelo' && String(x.titulo).trim()).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+  const secoes = (estado.conteudo || []).filter((x) => x.tipo !== 'modelo' && String(x.titulo).trim() && (x.campos !== 'certificacoes' || estado.edicao || String(estado.textos.certificacoes || '').trim())).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
   const topo = '<section class="hero"><span class="tag">Guia estratégico</span><p class="kicker">LinkedIn · Área de dados</p>'
     + '<h1>Seu LinkedIn pronto para <em>recrutadores globais</em></h1>'
     + '<p class="lead">O passo a passo para estruturar cada seção do seu perfil, com os seus textos prontos para copiar em inglês e português.</p>'
